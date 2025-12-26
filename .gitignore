@@ -47,6 +47,7 @@ htmlcov/
 
 # Model checkpoints (large files)
 checkpoints/
+models/
 *.pt
 *.bin
 *.safetensors

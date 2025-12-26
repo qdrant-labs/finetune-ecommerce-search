@@ -2,19 +2,48 @@
 
 [![Modal](https://img.shields.io/badge/Modal-GPU%20Training-blue)](https://modal.com)
 [![Qdrant](https://img.shields.io/badge/Qdrant-Sparse%20Vectors-red)](https://qdrant.tech)
+[![HuggingFace](https://img.shields.io/badge/HuggingFace-Models-yellow)](https://huggingface.co/thierrydamiba)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 
-Train domain-specific SPLADE models that beat BM25 by **29%** on e-commerce search, using Modal for GPU training and Qdrant for sparse vector storage.
+Train domain-specific SPLADE models that beat BM25 by **28%** on e-commerce search, using Modal for GPU training and Qdrant for sparse vector storage.
 
 ## Results
 
+### Amazon ESCI (In-Domain)
+
 | Model | nDCG@10 | vs BM25 |
 |-------|---------|---------|
-| BM25 (baseline) | 0.301 | — |
-| SPLADE (off-the-shelf) | 0.324 | +7.5% |
-| **SPLADE (fine-tuned)** | **0.388** | **+28.8%** |
+| BM25 (baseline) | 0.305 | — |
+| SPLADE (off-the-shelf) | 0.326 | +7% |
+| **SPLADE (fine-tuned)** | **0.389** | **+28%** |
 
-See the [full blog post](https://qdrant.tech/blog/fine-tuning-splade-ecommerce) for cross-domain generalization results and multi-domain training experiments.
+### Cross-Domain Generalization
+
+| Dataset | BM25 | SPLADE (fine-tuned) | Improvement |
+|---------|------|---------------------|-------------|
+| WANDS (Wayfair) | 0.329 | 0.355 | +8% |
+| Home Depot | 0.349 | 0.384 | +10% |
+
+*Multi-domain training improves generalization further: WANDS 0.366 (+11%), Home Depot 0.410 (+17%)*
+
+## Pre-trained Models
+
+Use our fine-tuned models directly from HuggingFace:
+
+| Model | Description | Link |
+|-------|-------------|------|
+| **splade-ecommerce-esci** | Best in-domain performance (+28% vs BM25) | [🤗 HuggingFace](https://huggingface.co/thierrydamiba/splade-ecommerce-esci) |
+| **splade-ecommerce-multidomain** | Better cross-domain generalization (+11-17% vs BM25) | [🤗 HuggingFace](https://huggingface.co/thierrydamiba/splade-ecommerce-multidomain) |
+
+```python
+from sentence_transformers import SparseEncoder
+
+# Load pre-trained model
+model = SparseEncoder("thierrydamiba/splade-ecommerce-esci")
+
+# Encode queries and products
+embeddings = model.encode(["wireless headphones", "bluetooth speaker"])
+```
 
 ## Quick Start
 
@@ -71,8 +100,8 @@ uv run modal run modal_app.py --mode homedepot --model-path splade_standard/fina
 from qdrant_client import QdrantClient, models
 from sentence_transformers import SparseEncoder
 
-# Load your fine-tuned model
-model = SparseEncoder("path/to/splade_standard/final")
+# Load fine-tuned model from HuggingFace
+model = SparseEncoder("thierrydamiba/splade-ecommerce-esci")
 
 # Connect to Qdrant
 client = QdrantClient(url="<your-qdrant-url>", api_key="<your-api-key>")
@@ -113,8 +142,6 @@ qdrant-modal-embed/
 │   ├── eval/             # Evaluation metrics and baselines
 │   ├── training/         # SPLADE model creation
 │   └── qdrant/           # Qdrant indexing utilities
-├── docs/
-│   └── BLOG_POST.md      # Full technical write-up
 └── pyproject.toml
 ```
 
@@ -131,9 +158,9 @@ This project uses the following datasets:
 
 ## Key Findings
 
-1. **Domain-specific fine-tuning matters**: +29% over BM25, +20% over off-the-shelf SPLADE
+1. **Domain-specific fine-tuning matters**: +28% over BM25, +19% over off-the-shelf SPLADE
 2. **Specialization vs generalization trade-off**: Single-domain training hurts cross-domain performance
-3. **Multi-domain training balances both**: Modest in-domain loss (-5%) for better generalization (+3-11%)
+3. **Multi-domain training balances both**: Modest in-domain loss (-5%) for better generalization (+8-17%)
 4. **Inference-free SPLADE doesn't work for e-commerce**: Context matters for ambiguous queries
 
 ## Configuration
