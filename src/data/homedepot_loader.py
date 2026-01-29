@@ -7,6 +7,7 @@ Dataset: https://huggingface.co/datasets/bstds/home_depot
 Original: Kaggle Home Depot Product Search Relevance competition
 """
 
+import hashlib
 import logging
 from typing import Dict, List, Optional, Tuple
 
@@ -91,8 +92,8 @@ class HomeDepotLoader:
             product_name = item.get("name", "") or ""
             description = item.get("description", "") or ""
 
-            # Create query_id from query text (hash)
-            query_id = str(hash(query_text) % 10**8)
+            # Create query_id from query text (deterministic across Python versions)
+            query_id = hashlib.sha256(query_text.encode()).hexdigest()[:8]
 
             # Build product entry if not exists
             if product_id not in product_map:
