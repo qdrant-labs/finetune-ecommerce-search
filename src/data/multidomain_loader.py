@@ -9,10 +9,10 @@ This creates a more diverse training set for better generalization.
 """
 
 import logging
+from collections import Counter
 from typing import Optional
 
 from datasets import Dataset, concatenate_datasets, load_dataset
-from tqdm import tqdm
 
 logger = logging.getLogger(__name__)
 
@@ -283,8 +283,6 @@ class MultiDomainLoader:
 
         # Log distribution
         sources = combined["source"]
-        from collections import Counter
-
         dist = Counter(sources)
         for source, count in dist.items():
             logger.info(f"  {source}: {count} pairs ({100 * count / len(combined):.1f}%)")

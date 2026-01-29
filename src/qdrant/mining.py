@@ -1,10 +1,11 @@
 """Hard Negative Mining with Qdrant Sparse Vector Search"""
 
 import logging
+import random
 from concurrent.futures import ThreadPoolExecutor
-from typing import Dict, List, Optional, Set
+from typing import Dict, List
 
-from qdrant_client import QdrantClient, models
+from qdrant_client import QdrantClient
 from sentence_transformers import SparseEncoder
 from tqdm import tqdm
 
@@ -202,8 +203,6 @@ class SparseQdrantMiner:
                 n_mid = num_negatives - n_top
                 selected_negs = negs[:n_top] + negs[len(negs) // 2 : len(negs) // 2 + n_mid]
             elif sample_strategy == "random":
-                import random
-
                 selected_negs = random.sample(negs, min(num_negatives, len(negs)))
             else:
                 selected_negs = negs[:num_negatives]
