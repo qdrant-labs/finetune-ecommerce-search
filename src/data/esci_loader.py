@@ -5,7 +5,7 @@ from typing import Dict, List, Optional, Tuple
 
 from datasets import Dataset, DatasetDict, load_dataset
 
-from src.config import ESCI_SCORES, POSITIVE_LABELS, RELEVANT_LABELS
+from src.config import POSITIVE_LABELS
 from src.data.text_builder import build_product_text
 
 logger = logging.getLogger(__name__)
