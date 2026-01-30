@@ -32,8 +32,8 @@ Use our fine-tuned models directly from HuggingFace:
 
 | Model | Description | Link |
 |-------|-------------|------|
-| **splade-ecommerce-esci** | Best in-domain performance (+28% vs BM25) | [🤗 HuggingFace](https://huggingface.co/thierrydamiba/splade-ecommerce-esci) |
-| **splade-ecommerce-multidomain** | Better cross-domain generalization (+11-17% vs BM25) | [🤗 HuggingFace](https://huggingface.co/thierrydamiba/splade-ecommerce-multidomain) |
+| **splade-ecommerce-esci** | Best in-domain performance (+28% vs BM25) | [HuggingFace](https://huggingface.co/thierrydamiba/splade-ecommerce-esci) |
+| **splade-ecommerce-multidomain** | Better cross-domain generalization (+11-17% vs BM25) | [HuggingFace](https://huggingface.co/thierrydamiba/splade-ecommerce-multidomain) |
 
 ```python
 from sentence_transformers import SparseEncoder
