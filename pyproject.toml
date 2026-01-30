@@ -1,5 +1,5 @@
 [project]
-name = "qdrant-modal-embed"
+name = "finetune-ecommerce-search"
 version = "0.1.0"
 description = "Fine-tune SPLADE sparse embeddings for e-commerce search with Modal GPU training and Qdrant vector storage"
 readme = "README.md"
@@ -62,9 +62,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/thierrypdamiba/qdrant-modal-embed"
+Homepage = "https://github.com/thierrypdamiba/finetune-ecommerce-search"
 Documentation = "https://qdrant.tech/documentation/"
-Repository = "https://github.com/thierrypdamiba/qdrant-modal-embed"
+Repository = "https://github.com/thierrypdamiba/finetune-ecommerce-search"
 
 [build-system]
 requires = ["hatchling"]
