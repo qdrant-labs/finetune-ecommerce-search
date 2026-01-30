@@ -215,7 +215,7 @@ Apache 2.0 - See [LICENSE](LICENSE) for details.
 
 ## Acknowledgments
 
+- [Qdrant](https://qdrant.tech) for native sparse vector support
 - [Sentence Transformers](https://sbert.net/) for the SparseEncoder implementation
 - [Modal](https://modal.com) for serverless GPU infrastructure
-- [Qdrant](https://qdrant.tech) for native sparse vector support
 - Amazon, Wayfair, and Microsoft for the open datasets
