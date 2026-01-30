@@ -1,7 +1,7 @@
 # Fine-Tuning SPLADE for E-Commerce Search
 
-[![Modal](https://img.shields.io/badge/Modal-GPU%20Training-blue)](https://modal.com)
 [![Qdrant](https://img.shields.io/badge/Qdrant-Sparse%20Vectors-red)](https://qdrant.tech)
+[![Modal](https://img.shields.io/badge/Modal-GPU%20Training-blue)](https://modal.com)
 [![HuggingFace](https://img.shields.io/badge/HuggingFace-Models-yellow)](https://huggingface.co/thierrydamiba)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 
