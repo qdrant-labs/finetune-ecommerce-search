@@ -8,8 +8,8 @@ from sentence_transformers import SparseEncoder
 from sentence_transformers.models import Router
 from sentence_transformers.sparse_encoder.models import (
     MLMTransformer,
-    SpladePooling,
     SparseStaticEmbedding,
+    SpladePooling,
 )
 
 logger = logging.getLogger(__name__)

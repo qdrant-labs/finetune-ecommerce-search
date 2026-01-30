@@ -108,21 +108,19 @@ def train_sparse_encoder(
 
     sys.path.insert(0, "/root")
 
-    from datasets import load_dataset
     from sentence_transformers import (
         SparseEncoder,
         SparseEncoderTrainer,
         SparseEncoderTrainingArguments,
     )
     from sentence_transformers.sparse_encoder.losses import (
-        SpladeLoss,
         SparseMultipleNegativesRankingLoss,
+        SpladeLoss,
     )
     from sentence_transformers.training_args import BatchSamplers
 
-    from src.training.sparse_model import create_sparse_encoder
-
     from src.data.esci_loader import ESCILoader
+    from src.training.sparse_model import create_sparse_encoder
 
     print(f"Starting training run: {config.get('run_name', 'default')}")
     print(f"Config: {config}")
@@ -134,7 +132,7 @@ def train_sparse_encoder(
     else:
         model = create_sparse_encoder(
             base_model=config.get("base_model", "distilbert/distilbert-base-uncased"),
-            architecture=config.get("architecture", "inference_free_splade"),
+            architecture=config.get("architecture", "splade"),
         )
 
     # Load dataset using ESCILoader
@@ -245,13 +243,13 @@ def train_multidomain(
         SparseEncoderTrainingArguments,
     )
     from sentence_transformers.sparse_encoder.losses import (
-        SpladeLoss,
         SparseMultipleNegativesRankingLoss,
+        SpladeLoss,
     )
     from sentence_transformers.training_args import BatchSamplers
 
-    from src.training.sparse_model import create_sparse_encoder
     from src.data.multidomain_loader import MultiDomainLoader
+    from src.training.sparse_model import create_sparse_encoder
 
     print(f"Starting MULTI-DOMAIN training run: {config.get('run_name', 'multidomain')}")
     print(f"Config: {config}")
@@ -263,7 +261,7 @@ def train_multidomain(
     else:
         model = create_sparse_encoder(
             base_model=config.get("base_model", "distilbert/distilbert-base-uncased"),
-            architecture=config.get("architecture", "inference_free_splade"),
+            architecture=config.get("architecture", "splade"),
         )
 
     # Load combined dataset from all three domains
@@ -377,8 +375,8 @@ def train_ance_loop(
         SparseEncoderTrainingArguments,
     )
     from sentence_transformers.sparse_encoder.losses import (
-        SpladeLoss,
         SparseMultipleNegativesRankingLoss,
+        SpladeLoss,
     )
     from sentence_transformers.training_args import BatchSamplers
 
@@ -467,7 +465,7 @@ def train_ance_loop(
         if iteration == 0 and "splade" not in current_model_path.lower():
             model = create_sparse_encoder(
                 base_model=current_model_path,
-                architecture=config.get("architecture", "inference_free_splade"),
+                architecture=config.get("architecture", "splade"),
             )
         else:
             model = SparseEncoder(current_model_path)
@@ -503,7 +501,10 @@ def train_ance_loop(
             num_negatives=3,
         )
 
+        dropped = len(queries_with_positives) - len(hard_neg_examples)
         print(f"Created {len(hard_neg_examples)} training examples with hard negatives")
+        if dropped > 0:
+            print(f"  Dropped {dropped} queries without sufficient hard negatives")
 
         # Create training dataset
         train_data = {
@@ -602,9 +603,8 @@ def train_sweep_trial(
     final_path = train_sparse_encoder.local(trial_config)
 
     # Evaluate the trained model on a small validation set
-    from sentence_transformers import SparseEncoder
     from qdrant_client import QdrantClient, models
-    from tqdm import tqdm
+    from sentence_transformers import SparseEncoder
 
     from src.data.esci_loader import ESCILoader
     from src.eval.retrieval_metrics import evaluate_retrieval
@@ -662,7 +662,7 @@ def train_sweep_trial(
     # Run evaluation
     retrieved_results = []
     for q in queries:
-        emb = model.encode([q["query"]], prompt_name="document")[0]
+        emb = model.encode([q["query"]], prompt_name="query")[0]
         sparse_vector = sparse_embedding_to_qdrant(emb)
 
         results = client.query_points(
@@ -739,7 +739,7 @@ def evaluate_baselines(
     from src.data.esci_loader import ESCILoader
     from src.eval.baselines import run_baseline_evaluation
 
-    print(f"Loading ESCI dataset...")
+    print("Loading ESCI dataset...")
     loader = ESCILoader(cache_dir="/datasets/cache")
 
     # Load products
@@ -802,7 +802,7 @@ def evaluate_dense(
     from src.data.esci_loader import ESCILoader
     from src.eval.baselines import run_dense_evaluation
 
-    print(f"Loading ESCI dataset...")
+    print("Loading ESCI dataset...")
     loader = ESCILoader(cache_dir="/datasets/cache")
 
     # Load products
@@ -873,8 +873,8 @@ def evaluate_wands(
 
     sys.path.insert(0, "/root")
 
-    from sentence_transformers import SparseEncoder
     from qdrant_client import QdrantClient, models
+    from sentence_transformers import SparseEncoder
     from tqdm import tqdm
 
     from src.data.wands_loader import WANDSLoader
@@ -943,7 +943,7 @@ def evaluate_wands(
     max_k = max(k_values)
 
     for q in tqdm(queries, desc="Evaluating"):
-        emb = model.encode([q["query"]], prompt_name="document")[0]
+        emb = model.encode([q["query"]], prompt_name="query")[0]
         sparse_vector = sparse_embedding_to_qdrant(emb)
 
         results = client.query_points(
@@ -1002,7 +1002,7 @@ def evaluate_wands_baselines(
     from src.data.wands_loader import WANDSLoader
     from src.eval.baselines import run_baseline_evaluation
 
-    print(f"Loading WANDS dataset...")
+    print("Loading WANDS dataset...")
     loader = WANDSLoader(cache_dir="/datasets/cache")
     queries, products = loader.load_for_evaluation(split="test", max_queries=max_queries)
     if max_products and len(products) > max_products:
@@ -1072,8 +1072,8 @@ def evaluate_homedepot(
 
     sys.path.insert(0, "/root")
 
-    from sentence_transformers import SparseEncoder
     from qdrant_client import QdrantClient, models
+    from sentence_transformers import SparseEncoder
     from tqdm import tqdm
 
     from src.data.homedepot_loader import HomeDepotLoader
@@ -1142,7 +1142,7 @@ def evaluate_homedepot(
     max_k = max(k_values)
 
     for q in tqdm(queries, desc="Evaluating"):
-        emb = model.encode([q["query"]], prompt_name="document")[0]
+        emb = model.encode([q["query"]], prompt_name="query")[0]
         sparse_vector = sparse_embedding_to_qdrant(emb)
 
         results = client.query_points(
@@ -1200,7 +1200,6 @@ def evaluate_homedepot_baselines(
 
     from src.data.homedepot_loader import HomeDepotLoader
     from src.eval.baselines import run_baseline_evaluation
-    from src.eval.retrieval_metrics import print_metrics
 
     # Load Home Depot data
     print("Loading Home Depot dataset...")
@@ -1273,8 +1272,8 @@ def evaluate_msmarco(
 
     sys.path.insert(0, "/root")
 
-    from sentence_transformers import SparseEncoder
     from qdrant_client import QdrantClient, models
+    from sentence_transformers import SparseEncoder
     from tqdm import tqdm
 
     from src.data.msmarco_loader import MSMARCOLoader
@@ -1344,7 +1343,7 @@ def evaluate_msmarco(
     max_k = max(k_values)
 
     for q in tqdm(queries, desc="Evaluating"):
-        emb = model.encode([q["query"]], prompt_name="document")[0]
+        emb = model.encode([q["query"]], prompt_name="query")[0]
         sparse_vector = sparse_embedding_to_qdrant(emb)
 
         results = client.query_points(
@@ -1481,11 +1480,11 @@ def evaluate_rexbert(
 
     sys.path.insert(0, "/root")
 
+    import numpy as np
     import torch
-    from transformers import AutoTokenizer, AutoModel
     from qdrant_client import QdrantClient, models
     from tqdm import tqdm
-    import numpy as np
+    from transformers import AutoModel, AutoTokenizer
 
     from src.eval.retrieval_metrics import evaluate_retrieval, print_metrics
 
@@ -1672,8 +1671,8 @@ def evaluate_finetuned(
 
     sys.path.insert(0, "/root")
 
-    from sentence_transformers import SparseEncoder
     from qdrant_client import QdrantClient, models
+    from sentence_transformers import SparseEncoder
     from tqdm import tqdm
 
     from src.data.esci_loader import ESCILoader
@@ -1684,7 +1683,7 @@ def evaluate_finetuned(
     full_model_path = f"/checkpoints/{model_path}"
     print(f"Loading fine-tuned model from {full_model_path}...")
     model = SparseEncoder(full_model_path)
-    print(f"Model loaded successfully")
+    print("Model loaded successfully")
 
     # Load data - use test split for both queries AND products to match relevance labels
     print("Loading ESCI dataset...")
@@ -1745,7 +1744,7 @@ def evaluate_finetuned(
 
     for q in tqdm(queries, desc="Evaluating"):
         # Encode query using document encoder (bypass static query embedding)
-        emb = model.encode([q["query"]], prompt_name="document")[0]
+        emb = model.encode([q["query"]], prompt_name="query")[0]
         sparse_vector = sparse_embedding_to_qdrant(emb)
 
         results = client.query_points(
@@ -2116,7 +2115,7 @@ def run_sweep():
     # Add base config to all
     base_config = {
         "base_model": "distilbert/distilbert-base-uncased",
-        "architecture": "inference_free_splade",
+        "architecture": "splade",
         "batch_size": 32,
         "max_samples": 5000,
         "num_epochs": 1,

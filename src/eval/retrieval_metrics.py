@@ -1,13 +1,13 @@
 """Retrieval Evaluation Metrics for E-Commerce Search"""
 
 import logging
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Set
 
 import numpy as np
 from qdrant_client import QdrantClient
 from sentence_transformers import SparseEncoder
 
-from src.config import ESCI_SCORES, RELEVANT_LABELS, WANDS_SCORES, WANDS_RELEVANT_LABELS
+from src.config import ESCI_SCORES, RELEVANT_LABELS, WANDS_RELEVANT_LABELS, WANDS_SCORES
 from src.qdrant.index import sparse_embedding_to_qdrant
 
 logger = logging.getLogger(__name__)
